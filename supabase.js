@@ -19,18 +19,31 @@ if (bookingForm) {
         const service = document.querySelector("#service").value;
 
         const message = document.querySelector(".form-message");
+        const button = bookingForm.querySelector('button[type="submit"]');
+
         message.textContent = "Sending...";
 
-        const { error } = await supabaseClient
-            .from("appointments")
-            .insert([{ name, email, service }]);
+        if (button) button.disabled = true;
 
-        if (error) {
-            console.error("Supabase error:", error);
-            message.textContent = "Something went wrong. Please try again.";
-        } else {
-            message.textContent = "Thank you! Your appointment request was received.";
+        try {
+            const { error } = await supabaseClient
+                .from("appointments")
+                .insert([{ name, email, service }]);
+
+            if (error) throw error;
+
+            message.textContent =
+                "Thank you! Your appointment request was received.";
+
             bookingForm.reset();
+
+        } catch (error) {
+            console.error("Supabase error:", error);
+            message.textContent =
+                "Unable to submit. Please check your internet and try again.";
+
+        } finally {
+            if (button) button.disabled = false;
         }
     });
 }
